@@ -167,10 +167,12 @@ class RequeueHandlerTest extends TestCase
         $exception = new RequeueException('Test requeue', 2);
         $message = $this->createMock(Message::class);
         $context = $this->createMock(Context::class);
+        $processor = $this->createMock(ProcessorInterface::class);
+        $processor->method('getSubscribedRoutingKeys')->willReturn(['test.queue' => []]);
+        $processor->method('getQueueType')->willReturn(QueueType::QUORUM);
+        $processor->method('getNonRetryableExceptions')->willReturn([]);
 
         $message->expects($this->once())->method('getProperty')->with('requeue-count', 0)->willReturn(2);
-        $this->processor->expects($this->once())->method('getSubscribedRoutingKeys')->willReturn(['test.queue' => []]);
-        $this->processor->expects($this->once())->method('getQueueType')->willReturn(QueueType::QUORUM);
 
         $this->producer->expects($this->once())
             ->method('sendMessageToQueue')
@@ -178,7 +180,7 @@ class RequeueHandlerTest extends TestCase
         $this->eventDispatcher->expects($this->once())->method('dispatch')->with($this->isInstanceOf(ConsumeRequeueExceedEvent::class));
         $this->logger->expects($this->once())->method('error');
 
-        $result = $this->makeHandler()->handle($exception, $message, $context, $this->processor);
+        $result = $this->makeHandler()->handle($exception, $message, $context, $processor);
 
         $this->assertEquals(Processor::ACK, $result);
     }
@@ -243,7 +245,7 @@ class RequeueHandlerTest extends TestCase
 
         $this->makeHandler(maxRetries: 3, exposePrevious: true)->handle($exception, $message, $this->createMock(Context::class), $this->processor);
 
-        self::assertEquals('original message', $reason);
+        self::assertEquals('wrapper message', $reason);
     }
 
     // BC

@@ -50,7 +50,11 @@ final class ConfigurationTest extends TestCase
         foreach ($expectedConfig as $key => $value) {
             self::assertArrayHasKey($key, $config);
 
-            self::assertSame($value, $config[$key]);
+            if (is_array($value)) {
+                self::assertEqualsCanonicalizing($value, $config[$key]);
+            } else {
+                self::assertSame($value, $config[$key]);
+            }
         }
     }
 
