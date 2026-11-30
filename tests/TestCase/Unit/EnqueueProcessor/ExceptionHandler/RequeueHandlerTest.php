@@ -101,6 +101,11 @@ class RequeueHandlerTest extends TestCase
             {
                 return QueueType::DEFAULT;
             }
+
+            public function getNonRetryableExceptions(): array
+            {
+                return [];
+            }
         };
 
         self::assertFalse($this->makeHandler(maxRetries: 5)->supports(new \RuntimeException(), $processor));
@@ -122,6 +127,11 @@ class RequeueHandlerTest extends TestCase
             public function getQueueType(): QueueType
             {
                 return QueueType::DEFAULT;
+            }
+
+            public function getNonRetryableExceptions(): array
+            {
+                return [];
             }
         };
 

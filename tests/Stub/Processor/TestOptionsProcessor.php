@@ -49,4 +49,9 @@ class TestOptionsProcessor implements Processor, ProcessorInterface, OptionsProc
             self::QUEUE => ['test.options.routing'],
         ];
     }
+
+    public function getNonRetryableExceptions(): array
+    {
+        return [];
+    }
 }
