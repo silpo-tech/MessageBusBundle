@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace MessageBusBundle\EnqueueProcessor\Batch;
 
 use Enqueue\Consumption\Result as EnqueueResult;
-use Interop\Amqp\AmqpMessage;
 use Interop\Queue\Context;
 use Interop\Queue\Message as InteropMessage;
 use MessageBusBundle\AmqpTools\QueueType;
@@ -48,8 +47,18 @@ abstract class AbstractBatchProcessor implements BatchProcessorInterface, Proces
         return QueueType::DEFAULT;
     }
 
+    public function getNonRetryableExceptions(): array
+    {
+        return [
+            \InvalidArgumentException::class,
+            \UnexpectedValueException::class,
+            \TypeError::class,
+            \ValueError::class,
+        ];
+    }
+
     /**
-     * @param InteropMessage[]
+     * @param InteropMessage[] $messagesBatch
      *
      * @return string[]
      *
@@ -113,7 +122,7 @@ abstract class AbstractBatchProcessor implements BatchProcessorInterface, Proces
     }
 
     /**
-     * @param AmqpMessage[] $messages
+     * @param InteropMessage[] $messages
      *
      * @return Result[]
      */

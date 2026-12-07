@@ -32,7 +32,15 @@ final class ConfigurationTest extends TestCase
             'listeners' => ['doctrine' => true],
             'compression_level' => Configuration::DEFAULT_COMPRESSION_LEVEL,
             'default_encoder' => null,
+            'requeue' => [
+                'max_retries' => 0,
+                'expose_previous_exception' => true,
+                'non_retryable_exceptions' => [],
+            ],
         ];
+
+        ksort($expected['requeue']);
+        ksort($config['requeue']);
 
         self::assertSame($expected, $config);
     }
@@ -45,7 +53,14 @@ final class ConfigurationTest extends TestCase
         foreach ($expectedConfig as $key => $value) {
             self::assertArrayHasKey($key, $config);
 
-            self::assertSame($value, $config[$key]);
+            if (is_array($value)) {
+                foreach ($value as $subKey => $subValue) {
+                    self::assertArrayHasKey($subKey, $config[$key]);
+                    self::assertSame($subValue, $config[$key][$subKey]);
+                }
+            } else {
+                self::assertSame($value, $config[$key]);
+            }
         }
     }
 
@@ -97,6 +112,21 @@ final class ConfigurationTest extends TestCase
         yield 'allow options set' => [
             ['allow_options' => ['option1', 'option2']],
             ['allow_options' => ['option1', 'option2']],
+        ];
+
+        yield 'requeue max retries' => [
+            ['requeue' => ['max_retries' => 5]],
+            ['requeue' => ['max_retries' => 5, 'expose_previous_exception' => true, 'non_retryable_exceptions' => []]],
+        ];
+
+        yield 'requeue expose previous exception' => [
+            ['requeue' => ['expose_previous_exception' => false]],
+            ['requeue' => ['max_retries' => 0, 'expose_previous_exception' => false, 'non_retryable_exceptions' => []]],
+        ];
+
+        yield 'requeue non retryable exceptions' => [
+            ['requeue' => ['non_retryable_exceptions' => ['App\Exception\FooException']]],
+            ['requeue' => ['max_retries' => 0, 'expose_previous_exception' => true, 'non_retryable_exceptions' => ['App\Exception\FooException']]],
         ];
     }
 
