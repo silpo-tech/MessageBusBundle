@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MessageBusBundle\Tests\TestCase\Unit\EnqueueProcessor\ExceptionHandler;
 
 use MessageBusBundle\EnqueueProcessor\ExceptionHandler\NonRetryableExceptionChecker;
+use MessageBusBundle\Exception\NonRetryableExceptionInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -62,6 +63,21 @@ final class NonRetryableExceptionCheckerTest extends TestCase
         $other = new class extends \LogicException {};
 
         self::assertFalse($checker->isNonRetryable($other));
+    }
+
+    public function testExceptionImplementingInterfaceIsNonRetryable(): void
+    {
+        $exception = new class extends \RuntimeException implements NonRetryableExceptionInterface {};
+
+        self::assertTrue($this->checker->isNonRetryable($exception));
+    }
+
+    public function testSubclassOfInterfaceExceptionIsNonRetryable(): void
+    {
+        $parent = new class extends \RuntimeException implements NonRetryableExceptionInterface {};
+        $child = new class($parent::class) extends \RuntimeException implements NonRetryableExceptionInterface {};
+
+        self::assertTrue($this->checker->isNonRetryable($child));
     }
 
     public static function providerDefaultNonRetryableExceptions(): iterable

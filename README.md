@@ -155,6 +155,14 @@ final class MyProcessor extends AbstractProcessor
 }
 ```
 
+Alternatively, implement `NonRetryableExceptionInterface` on the exception class itself:
+
+```php
+use MessageBusBundle\Exception\NonRetryableExceptionInterface;
+
+class MyDomainException extends \RuntimeException implements NonRetryableExceptionInterface {}
+```
+
 ### Failed queue message properties ###
 
 When a message is sent to `<queue>.failed` after retries are exceeded, the following properties are attached:

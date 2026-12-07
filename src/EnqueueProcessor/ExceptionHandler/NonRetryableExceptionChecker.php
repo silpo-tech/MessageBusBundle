@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MessageBusBundle\EnqueueProcessor\ExceptionHandler;
 
+use MessageBusBundle\Exception\NonRetryableExceptionInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class NonRetryableExceptionChecker
@@ -22,6 +23,10 @@ class NonRetryableExceptionChecker
      */
     public function isNonRetryable(\Throwable $e, array $additionalNonRetryableExceptions = []): bool
     {
+        if ($e instanceof NonRetryableExceptionInterface) {
+            return true;
+        }
+
         foreach ([...$this->nonRetryableExceptions, ...$additionalNonRetryableExceptions] as $class) {
             if ($e instanceof $class) {
                 return true;
