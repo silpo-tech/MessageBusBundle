@@ -39,7 +39,7 @@ class Configuration implements ConfigurationInterface
                     ->addDefaultsIfNotSet()
                     ->children()
                         ->integerNode('max_retries')->defaultValue(0)->end()
-                        ->booleanNode('expose_previous_exception')->defaultFalse()->end()
+                        ->booleanNode('expose_previous_exception')->defaultTrue()->end()
                         ->arrayNode('non_retryable_exceptions')
                             ->scalarPrototype()->end()
                             ->defaultValue([])

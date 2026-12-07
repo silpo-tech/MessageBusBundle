@@ -34,7 +34,7 @@ final class ConfigurationTest extends TestCase
             'default_encoder' => null,
             'requeue' => [
                 'max_retries' => 0,
-                'expose_previous_exception' => false,
+                'expose_previous_exception' => true,
                 'non_retryable_exceptions' => [],
             ],
         ];
