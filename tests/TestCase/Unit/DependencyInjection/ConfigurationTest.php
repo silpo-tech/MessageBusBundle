@@ -110,17 +110,17 @@ final class ConfigurationTest extends TestCase
 
         yield 'requeue max retries' => [
             ['requeue' => ['max_retries' => 5]],
-            ['requeue' => ['max_retries' => 5, 'expose_previous_exception' => false, 'non_retryable_exceptions' => []]],
+            ['requeue' => ['max_retries' => 5, 'expose_previous_exception' => true, 'non_retryable_exceptions' => []]],
         ];
 
-        yield 'requeue expose previous exception' => [
-            ['requeue' => ['expose_previous_exception' => true]],
-            ['requeue' => ['max_retries' => 0, 'expose_previous_exception' => true, 'non_retryable_exceptions' => []]],
+        yield 'requeue expose previous exception false' => [
+            ['requeue' => ['expose_previous_exception' => false]],
+            ['requeue' => ['max_retries' => 0, 'expose_previous_exception' => false, 'non_retryable_exceptions' => []]],
         ];
 
         yield 'requeue non retryable exceptions' => [
             ['requeue' => ['non_retryable_exceptions' => ['App\Exception\FooException']]],
-            ['requeue' => ['max_retries' => 0, 'expose_previous_exception' => false, 'non_retryable_exceptions' => ['App\Exception\FooException']]],
+            ['requeue' => ['max_retries' => 0, 'expose_previous_exception' => true, 'non_retryable_exceptions' => ['App\Exception\FooException']]],
         ];
     }
 
