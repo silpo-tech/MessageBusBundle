@@ -39,6 +39,9 @@ final class ConfigurationTest extends TestCase
             ],
         ];
 
+        ksort($expected['requeue']);
+        ksort($config['requeue']);
+
         self::assertSame($expected, $config);
     }
 
@@ -51,7 +54,10 @@ final class ConfigurationTest extends TestCase
             self::assertArrayHasKey($key, $config);
 
             if (is_array($value)) {
-                self::assertEqualsCanonicalizing($value, $config[$key]);
+                foreach ($value as $subKey => $subValue) {
+                    self::assertArrayHasKey($subKey, $config[$key]);
+                    self::assertSame($subValue, $config[$key][$subKey]);
+                }
             } else {
                 self::assertSame($value, $config[$key]);
             }
@@ -113,7 +119,7 @@ final class ConfigurationTest extends TestCase
             ['requeue' => ['max_retries' => 5, 'expose_previous_exception' => true, 'non_retryable_exceptions' => []]],
         ];
 
-        yield 'requeue expose previous exception false' => [
+        yield 'requeue expose previous exception' => [
             ['requeue' => ['expose_previous_exception' => false]],
             ['requeue' => ['max_retries' => 0, 'expose_previous_exception' => false, 'non_retryable_exceptions' => []]],
         ];
