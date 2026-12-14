@@ -79,7 +79,7 @@ class RequeueHandler implements ExceptionHandlerInterface
         if ($count > $maxRetries) {
             $message->setProperty(self::REQUEUE_EXCEPTION_CLASS, $original::class);
             $message->setProperty(self::REQUEUE_EXCEPTION_MESSAGE, $original->getMessage());
-            $message->setProperty(self::REQUEUE_EXCEPTION_TRACE, $this->getExceptionTraceTrait($original));
+            $message->setProperty(self::REQUEUE_EXCEPTION_TRACE, json_encode($this->getExceptionTraceTrait($original), JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_IGNORE));
             $this->producer->sendMessageToQueue(
                 $this->createFailedQueueName($queueName),
                 $message,
