@@ -174,6 +174,15 @@ class RequeueHandlerTest extends TestCase
 
         $message->expects($this->once())->method('getProperty')->with('requeue-count', 0)->willReturn(2);
 
+        $trace = null;
+        $message->expects($this->exactly(4))->method('setProperty')->willReturnCallback(
+            function (string $key, mixed $value) use (&$trace): void {
+                if ('requeue-previous-exception-trace' === $key) {
+                    $trace = $value;
+                }
+            }
+        );
+
         $this->producer->expects($this->once())
             ->method('sendMessageToQueue')
             ->with('test.queue.failed', $message, 0, QueueType::QUORUM);
@@ -183,6 +192,8 @@ class RequeueHandlerTest extends TestCase
         $result = $this->makeHandler()->handle($exception, $message, $context, $processor);
 
         $this->assertEquals(Processor::ACK, $result);
+        $this->assertIsString($trace);
+        $this->assertJson($trace);
     }
 
     public function testHandleUsesGlobalMaxRetriesForNonRequeueException(): void
