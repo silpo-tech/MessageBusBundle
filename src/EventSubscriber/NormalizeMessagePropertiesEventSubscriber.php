@@ -30,7 +30,7 @@ class NormalizeMessagePropertiesEventSubscriber implements EventSubscriberInterf
     private function normalizeValues(array $values): array
     {
         foreach ($values as $key => $value) {
-            if ($value instanceof \DateTime || $value instanceof \DateTimeImmutable) {
+            if ($value instanceof \DateTimeInterface) {
                 $values[$key] = $value->getTimestamp();
             } elseif (is_array($value)) {
                 $values[$key] = $this->normalizeValues($value);
