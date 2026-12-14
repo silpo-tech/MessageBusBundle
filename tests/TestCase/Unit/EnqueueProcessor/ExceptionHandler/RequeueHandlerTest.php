@@ -175,7 +175,7 @@ class RequeueHandlerTest extends TestCase
         $message->expects($this->once())->method('getProperty')->with('requeue-count', 0)->willReturn(2);
 
         $trace = null;
-        $message->expects($this->exactly(4))->method('setProperty')->willReturnCallback(
+        $message->expects($this->exactly(5))->method('setProperty')->willReturnCallback(
             function (string $key, mixed $value) use (&$trace): void {
                 if ('requeue-previous-exception-trace' === $key) {
                     $trace = $value;
