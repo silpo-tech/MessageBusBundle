@@ -96,7 +96,6 @@ services:
       - [addEncoder, ['@MessageBusBundle\Encoder\ZlibEncoder']]
 
   MessageBusBundle\EventSubscriber\EncodedMessageEventSubscriber: ~
-  MessageBusBundle\EventSubscriber\NormalizeMessagePropertiesEventSubscriber: ~
   MessageBusBundle\EventSubscriber\SentryProfilerEventSubscriber: ~
   MessageBusBundle\EventSubscriber\ConsoleSubscriber: ~
   MessageBusBundle\Service\ConsumerHeartbeat: ~
